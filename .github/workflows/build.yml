@@ -1,0 +1,60 @@
+name: Build EXE PlayWithStems2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'PlayWithStems2.py'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Increment version
+        id: ver
+        shell: pwsh
+        run: |
+          $ver = if (Test-Path version.txt) { (Get-Content version.txt -Raw).Trim() } else { "2.2.0" }
+          $p = $ver.Split('.'); $p[2] = [int]$p[2] + 1
+          $new = $p -join '.'
+          Set-Content version.txt $new
+          Add-Content $env:GITHUB_OUTPUT "version=$new"
+
+      - name: Inject version
+        shell: pwsh
+        run: |
+          $c = Get-Content PlayWithStems2.py -Raw
+          $c = $c -replace 'APP_VERSION = ".*?"', ('APP_VERSION = "${{ steps.ver.outputs.version }}"')
+          Set-Content PlayWithStems2.py $c
+
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+
+      - run: pip install pyinstaller tkinterdnd2
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          $icon = @()
+          if (Test-Path app.ico) { $icon = @('--icon', 'app.ico', '--add-data', 'app.ico;.') }
+          pyinstaller --onefile --windowed --name "PlayWithStems2_v${{ steps.ver.outputs.version }}" @icon --hidden-import tkinterdnd2 PlayWithStems2.py
+
+      - name: Commit version
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add version.txt
+          git commit -m "chore: bump v${{ steps.ver.outputs.version }}"
+          git push
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          files: dist/PlayWithStems2_v${{ steps.ver.outputs.version }}.exe
