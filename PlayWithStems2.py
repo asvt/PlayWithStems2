@@ -18,7 +18,7 @@ import threading
 #  CONFIGURATION
 # ═══════════════════════════════════════════════════════════
 
-APP_VERSION = "2.2.0"  # Remplacé automatiquement par le CI
+APP_VERSION = "2.0.0"  # Remplacé automatiquement par le CI
 # v2.2.0 — version optimisée (PlayWithStems2) :
 #   * Sécurité : suppression de --ssl-no-revoke / --trusted-host ; vérification
 #     SHA-256 optionnelle via un fichier checksums.json à côté de l'exe ;
