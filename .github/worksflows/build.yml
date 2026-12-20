@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'PlayWithStems.py'
+      - 'PlayWithStems2.py'
       - '.github/workflows/build.yml'
 jobs:
   build:
@@ -15,7 +15,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $ver = if (Test-Path version.txt) { (Get-Content version.txt).Trim() } else { "1.0.0" }
+          $ver = if (Test-Path version.txt) { (Get-Content version.txt).Trim() } else { "2.0.0" }
           $p = $ver.Split('.'); $p[2] = [int]$p[2] + 1
           $new = $p -join '.'
           Set-Content version.txt $new
@@ -24,7 +24,7 @@ jobs:
       - name: Inject version
         shell: pwsh
         run: |
-          $c = Get-Content PlayWithStems.py -Raw
+          $c = Get-Content PlayWithStems2.py -Raw
           $c = $c -replace 'APP_VERSION = ".*?"', ('APP_VERSION = "' + '${{ steps.ver.outputs.version }}' + '"')
           Set-Content PlayWithStems.py $c
 
